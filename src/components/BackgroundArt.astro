@@ -1,0 +1,123 @@
+---
+// Faint drifting specks behind the page, drawn in the current ink colour so
+// they follow light/dark mode, and nudged away from the pointer.
+// To remove: delete this file and its <BackgroundArt /> line in BaseLayout.
+---
+
+<canvas data-background-art aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 size-full"></canvas>
+
+<script>
+	const canvas = document.querySelector<HTMLCanvasElement>("[data-background-art]");
+	const ctx = canvas?.getContext("2d");
+
+	if (canvas && ctx) {
+		type Speck = { x: number; y: number; vx: number; vy: number; size: number; cross: boolean; phase: number };
+
+		const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const pointer = { x: -9999, y: -9999 };
+		let specks: Speck[] = [];
+		let width = 0;
+		let height = 0;
+		let ink = "";
+		// Dark ink on light paper needs more opacity to show as much.
+		let strength = 1;
+
+		const readInk = () => {
+			ink = getComputedStyle(document.documentElement).getPropertyValue("--color-ink").trim();
+			strength = document.documentElement.dataset.theme === "light" ? 2.2 : 1;
+		};
+
+		const resize = () => {
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			width = window.innerWidth;
+			height = window.innerHeight;
+			canvas.width = width * dpr;
+			canvas.height = height * dpr;
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			const count = Math.min(70, Math.round((width * height) / 16000));
+			specks = Array.from({ length: count }, () => ({
+				x: Math.random() * width,
+				y: Math.random() * height,
+				vx: (Math.random() - 0.5) * 0.15,
+				vy: -0.1 - Math.random() * 0.2,
+				size: 1 + Math.random() * 2,
+				cross: Math.random() < 0.25,
+				phase: Math.random() * Math.PI * 2,
+			}));
+		};
+
+		const draw = (time: number) => {
+			ctx.clearRect(0, 0, width, height);
+			ctx.fillStyle = ink;
+			ctx.strokeStyle = ink;
+			ctx.lineWidth = 1;
+			ctx.lineCap = "round";
+			for (const s of specks) {
+				// Each speck twinkles slowly between faint and very faint.
+				ctx.globalAlpha = (0.12 + 0.1 * Math.sin(time / 1400 + s.phase)) * strength;
+				if (s.cross) {
+					const r = s.size + 1.5;
+					ctx.beginPath();
+					ctx.moveTo(s.x - r, s.y);
+					ctx.lineTo(s.x + r, s.y);
+					ctx.moveTo(s.x, s.y - r);
+					ctx.lineTo(s.x, s.y + r);
+					ctx.stroke();
+				} else {
+					ctx.beginPath();
+					ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+		};
+
+		const step = (time: number) => {
+			for (const s of specks) {
+				// Drift upwards with a little sideways sway.
+				s.x += s.vx + Math.sin(time / 2000 + s.phase) * 0.1;
+				s.y += s.vy;
+				// Ease away from the pointer.
+				const dx = s.x - pointer.x;
+				const dy = s.y - pointer.y;
+				const dist = Math.hypot(dx, dy);
+				if (dist < 120 && dist > 0) {
+					const push = (1 - dist / 120) * 1.5;
+					s.x += (dx / dist) * push;
+					s.y += (dy / dist) * push;
+				}
+				// Wrap around the edges.
+				if (s.y < -10) s.y = height + 10;
+				if (s.y > height + 10) s.y = -10;
+				if (s.x < -10) s.x = width + 10;
+				if (s.x > width + 10) s.x = -10;
+			}
+			draw(time);
+			requestAnimationFrame(step);
+		};
+
+		readInk();
+		resize();
+		// Recolour when the theme switch flips data-theme.
+		new MutationObserver(() => {
+			readInk();
+			if (reduceMotion) draw(0);
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+		window.addEventListener("resize", () => {
+			resize();
+			if (reduceMotion) draw(0);
+		});
+
+		if (reduceMotion) {
+			draw(0);
+		} else {
+			window.addEventListener("pointermove", (e) => {
+				pointer.x = e.clientX;
+				pointer.y = e.clientY;
+			});
+			document.documentElement.addEventListener("pointerleave", () => {
+				pointer.x = pointer.y = -9999;
+			});
+			requestAnimationFrame(step);
+		}
+	}
+</script>

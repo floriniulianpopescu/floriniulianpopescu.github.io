@@ -2,6 +2,7 @@
 import "@fontsource/gloria-hallelujah";
 import "@fontsource/indie-flower";
 import "../styles/global.css";
+import BackgroundArt from "../components/BackgroundArt.astro";
 import DistortionFilters from "../components/DistortionFilters.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import {
@@ -72,8 +73,10 @@ const pathFor = (target: Locale) =>
 			})();
 		</script>
 	</head>
-	<body class="flex min-h-dvh flex-col bg-paper text-ink">
+	<body class="flex min-h-dvh flex-col text-ink">
 		<DistortionFilters />
+		<!-- Background specks: remove this line (and the import) to turn them off. -->
+		<BackgroundArt />
 		<div class="mx-auto flex w-full max-w-2xl flex-1 flex-col px-9 sm:px-12">
 			<!-- Phones: the subtitle runs under both the name and the switches, so it
 			     isn't squeezed into a narrow column. -->
