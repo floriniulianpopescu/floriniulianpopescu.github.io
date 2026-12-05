@@ -1,6 +1,7 @@
 ---
 import { getLocale, getTranslations, localizePath } from "../i18n/ui";
 import SketchIcon from "./SketchIcon.astro";
+import SleepingCat from "./SleepingCat.astro";
 import type { SketchIconName } from "./sketch-icons";
 
 const locale = getLocale(Astro.currentLocale);
@@ -29,7 +30,10 @@ const iconClass =
 
 <!-- The block is centred on the page; the options share one left edge. -->
 <nav aria-label={t("menu.label")} data-game-menu class="flex justify-center">
-	<ul class="flex flex-col items-start gap-3">
+	<!-- The wrapper is as wide as the longest option, so the cat (beside Others
+	     and Contact) never reaches past "Curriculum Vitae". -->
+	<div class="relative">
+		<ul class="flex flex-col items-start gap-3">
 			{
 				items.map((item) => (
 					<li>
@@ -48,6 +52,10 @@ const iconClass =
 				))
 			}
 		</ul>
+		<div class="absolute right-0 bottom-0 w-[2.6em] text-xl sm:w-[2.8em] sm:text-2xl">
+			<SleepingCat />
+		</div>
+	</div>
 </nav>
 
 <script>
