@@ -1,0 +1,37 @@
+{
+	"name": "floriniulianpopescu.github.io",
+	"type": "module",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "astro dev",
+		"check": "astro check",
+		"build": "astro check && astro build && pagefind --site dist",
+		"preview": "astro preview",
+		"lint": "biome check .",
+		"format": "biome check --write ."
+	},
+	"dependencies": {
+		"@astrojs/mdx": "^4",
+		"@astrojs/react": "^4",
+		"@fontsource/gloria-hallelujah": "^5.3.0",
+		"@fontsource/indie-flower": "^5.3.0",
+		"@keystatic/astro": "^6.0.0",
+		"@keystatic/core": "^0.6.10",
+		"@tailwindcss/typography": "^0.5.20",
+		"@tailwindcss/vite": "^4.3.5",
+		"astro": "^5",
+		"react": "^19",
+		"react-dom": "^19",
+		"tailwindcss": "^4.3.5"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@biomejs/biome": "^2.6.10",
+		"@types/node": "^22",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"pagefind": "^1.6.0",
+		"typescript": "^5"
+	}
+}

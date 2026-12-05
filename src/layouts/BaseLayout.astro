@@ -1,0 +1,51 @@
+---
+import "@fontsource/gloria-hallelujah";
+import "@fontsource/indie-flower";
+import "../styles/global.css";
+import DistortionFilters from "../components/DistortionFilters.astro";
+
+interface Props {
+	title: string;
+	description?: string;
+	/** Include this page in the Pagefind search index. */
+	searchable?: boolean;
+}
+
+const {
+	title,
+	description = "Portfolio of Popescu Iulian: projects and contact details.",
+	searchable = true,
+} = Astro.props;
+const siteName = "Popescu Iulian";
+const pageTitle = title === siteName ? title : `${title} · ${siteName}`;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+	</head>
+	<body class="min-h-dvh bg-paper text-ink">
+		<DistortionFilters />
+		<header
+			class="mx-auto flex max-w-3xl items-baseline justify-between gap-6 px-4 py-6"
+		>
+			<a href="/" class="font-display text-xl text-ink no-underline">{siteName}</a>
+			<nav aria-label="Main" class="flex gap-5">
+				<a href="/">Projects</a>
+				<a href="/search/">Search</a>
+			</nav>
+		</header>
+		<main
+			class="mx-auto max-w-3xl px-4 pb-16"
+			data-pagefind-body={searchable ? "" : undefined}
+		>
+			<slot />
+		</main>
+	</body>
+</html>

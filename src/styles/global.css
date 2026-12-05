@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+	/* Body text: Indie Flower is the default sans, so every utility and
+	   Tailwind's preflight pick it up. Titles use Gloria Hallelujah. */
+	--font-sans: "Indie Flower", ui-rounded, "Comic Sans MS", cursive;
+	--font-display: "Gloria Hallelujah", "Indie Flower", cursive;
+
+	/* Notebook paper and ink */
+	--color-paper: #f7f2e7;
+	--color-ink: #2b2a33;
+	--color-ink-muted: #5d5a66;
+	--color-accent: #1f6f8b;
+	--color-rule: #d9cfbb;
+}
+
+@layer base {
+	html {
+		color-scheme: light;
+		font-size: 1.25rem; /* Indie Flower runs small */
+		background-color: var(--color-paper);
+		color: var(--color-ink);
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-display);
+	}
+
+	a {
+		color: var(--color-accent);
+		text-underline-offset: 0.2em;
+	}
+
+	:focus-visible {
+		outline: 2px dashed var(--color-accent);
+		outline-offset: 3px;
+	}
+}
+
+/* ---------------------------------------------------------------------
+   Life is Strange style hover distortion
+
+   The SVG filters live in src/components/DistortionFilters.astro. Each one
+   wobbles the text with feTurbulence + feDisplacementMap and adds faint
+   red/cyan fringes. Cycling through three noise seeds makes the strokes
+   "boil" like hand-drawn animation.
+
+   Applies on hover/focus to links, buttons and headings. Opt any element
+   in with data-distort, or opt one out with data-distort="off".
+   --------------------------------------------------------------------- */
+
+@keyframes lis-boil {
+	0% {
+		filter: url("#lis-boil-1");
+	}
+	33.333% {
+		filter: url("#lis-boil-2");
+	}
+	66.666% {
+		filter: url("#lis-boil-3");
+	}
+	100% {
+		filter: url("#lis-boil-1");
+	}
+}
+
+@layer components {
+	:where(a, button, h1, h2, h3, h4, h5, h6, [data-distort]):not(
+		[data-distort="off"]
+	):is(:hover, :focus-visible) {
+		animation: lis-boil 360ms steps(1, end) infinite;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:where(a, button, h1, h2, h3, h4, h5, h6, [data-distort]):not(
+			[data-distort="off"]
+		):is(:hover, :focus-visible) {
+			animation: none;
+			filter: url("#lis-boil-1");
+		}
+	}
+}
+
+/* Pagefind's search UI, in the site's fonts and colours. Its stylesheet
+   loads later and sets these on :root, hence the doubled selector. */
+:root:root {
+	--pf-font: var(--font-sans);
+	--pf-text: var(--color-ink);
+	--pf-text-secondary: var(--color-ink-muted);
+	--pf-text-muted: var(--color-ink-muted);
+	--pf-background: var(--color-paper);
+	--pf-border: var(--color-rule);
+	--pf-border-focus: var(--color-accent);
+	--pf-outline-focus: var(--color-accent);
+	--pf-hover: #efe7d6;
+	--pf-mark: #f3dc8a;
+}

@@ -1,0 +1,50 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const projects = (
+	await getCollection(
+		"projects",
+		({ data }) => import.meta.env.DEV || !data.draft,
+	)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const formatDate = (date: Date) =>
+	date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+---
+
+<BaseLayout title="Popescu Iulian">
+	<section class="py-10">
+		<h1 class="text-4xl">Hi, I'm Popescu Iulian.</h1>
+		<p class="mt-3 text-ink-muted">I like thinking and building.</p>
+	</section>
+
+	<section aria-labelledby="projects-title">
+		<h2 id="projects-title" class="text-2xl">Projects</h2>
+		<ol class="mt-4 divide-y divide-dashed divide-rule">
+			{
+				projects.map((project) => (
+					<li class="py-5">
+						<p class="text-sm text-ink-muted">
+							<time datetime={project.data.date.toISOString()}>
+								{formatDate(project.data.date)}
+							</time>
+							{project.data.draft && " · draft"}
+						</p>
+						<h3 class="text-xl">
+							<a href={`/projects/${project.id}/`}>{project.data.title}</a>
+						</h3>
+						<p class="mt-1">{project.data.description}</p>
+						{project.data.tags.length > 0 && (
+							<ul class="mt-2 flex flex-wrap gap-x-4 text-sm text-ink-muted">
+								{project.data.tags.map((tag) => (
+									<li>#{tag}</li>
+								))}
+							</ul>
+						)}
+					</li>
+				))
+			}
+		</ol>
+	</section>
+</BaseLayout>
