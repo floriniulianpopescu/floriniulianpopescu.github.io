@@ -17,6 +17,11 @@ export default defineConfig({
 		locales: ["en", "ro"],
 		routing: { prefixDefaultLocale: false },
 	},
+	// Old addresses of renamed pages keep working.
+	redirects: {
+		"/others": "/other/",
+		"/ro/others": "/ro/other/",
+	},
 	integrations: [mdx(), react(), ...(isDev ? [keystatic()] : [])],
 	vite: {
 		plugins: [tailwindcss()],

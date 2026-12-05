@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n/ui";
 
-// What the site is built with, shown on the Others page.
+// What the site is built with, shown on the Other page.
 type Text = Record<Locale, string>;
 
 export interface Credit {
