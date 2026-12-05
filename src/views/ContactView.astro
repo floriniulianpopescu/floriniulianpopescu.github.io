@@ -1,0 +1,82 @@
+---
+import SketchIcon from "../components/SketchIcon.astro";
+import { contactLinks } from "../data/contact";
+import { getLocale, getTranslations } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const t = getTranslations(getLocale(Astro.currentLocale));
+---
+
+<BaseLayout title={t("contact.title")}>
+	<h1 class="pt-6 text-3xl">{t("contact.title")}</h1>
+	<p class="mt-4">{t("contact.intro")}</p>
+	<ul class="mt-6 flex flex-col gap-2">
+		{
+			contactLinks.map((link) => {
+				// The whole row is one link (or, for Discord, one copy button), so the
+				// icon, name and address hover and wobble together like the menu.
+				const row = (
+					<>
+						<span class="flex w-32 shrink-0 items-center gap-2 text-ink-muted group-hover:text-ink group-focus-visible:text-ink">
+							{/* Nudged up: this font's letters sit high in the line. */}
+							{link.icon === "envelope" ? (
+								<SketchIcon name="envelope" class="size-[1em] shrink-0 -translate-y-[0.12em]" />
+							) : (
+								<svg
+									aria-hidden="true"
+									focusable="false"
+									viewBox="0 0 24 24"
+									fill="currentColor"
+									class="size-[0.9em] shrink-0 -translate-y-[0.12em]"
+								>
+									<path d={link.icon} />
+								</svg>
+							)}
+							{link.label}
+						</span>
+						<span class="text-accent group-hover:text-ink-muted group-focus-visible:text-ink-muted">{link.text}</span>
+					</>
+				);
+				const rowClass = "group flex cursor-pointer flex-wrap items-center gap-x-4 text-left no-underline";
+				return (
+					<li>
+						{link.href ? (
+							<a href={link.href} rel={link.href.startsWith("http") ? "me noopener" : undefined} class={rowClass}>
+								{row}
+							</a>
+						) : (
+							<button
+								type="button"
+								data-copy={link.text}
+								data-copied-label={t("contact.copied")}
+								title={t("contact.copy")}
+								class={rowClass}
+							>
+								{row}
+							</button>
+						)}
+					</li>
+				);
+			})
+		}
+	</ul>
+</BaseLayout>
+
+<script>
+	// Discord has no public profile URL for a username, so clicking copies it.
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+		const value = button.lastElementChild as HTMLElement;
+		const original = value.textContent ?? "";
+		button.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(button.dataset.copy ?? "");
+				value.textContent = `${original} (${button.dataset.copiedLabel})`;
+				setTimeout(() => {
+					value.textContent = original;
+				}, 1500);
+			} catch {
+				// Clipboard blocked: the username is still visible to copy by hand.
+			}
+		});
+	}
+</script>

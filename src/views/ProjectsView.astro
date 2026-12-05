@@ -1,0 +1,47 @@
+---
+import { getLocale, getTranslations, localizePath } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, getProjects, projectSlug } from "../lib/projects";
+
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+const projects = await getProjects(locale);
+---
+
+<BaseLayout title={t("projects.title")}>
+	<div class="flex items-baseline justify-between gap-6 pt-6">
+		<h1 class="text-3xl">{t("projects.title")}</h1>
+		<a href={localizePath("/search/", locale)}>{t("projects.search")}</a>
+	</div>
+	{
+		projects.length === 0 ? (
+			<p class="mt-6 text-ink-muted">{t("projects.empty")}</p>
+		) : (
+			<ol class="mt-4 divide-y divide-dashed divide-rule">
+				{projects.map((project) => (
+					<li class="py-5">
+						<p class="text-sm text-ink-muted">
+							<time datetime={project.data.date.toISOString()}>
+								{formatDate(project.data.date, locale)}
+							</time>
+							{project.data.draft && ` · ${t("projects.draft")}`}
+						</p>
+						<h2 class="text-xl">
+							<a href={localizePath(`/projects/${projectSlug(project)}/`, locale)}>
+								{project.data.title}
+							</a>
+						</h2>
+						<p class="mt-1">{project.data.description}</p>
+						{project.data.tags.length > 0 && (
+							<ul class="mt-2 flex flex-wrap gap-x-4 text-sm text-ink-muted">
+								{project.data.tags.map((tag) => (
+									<li>#{tag}</li>
+								))}
+							</ul>
+						)}
+					</li>
+				))}
+			</ol>
+		)
+	}
+</BaseLayout>

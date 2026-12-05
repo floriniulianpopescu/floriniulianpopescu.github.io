@@ -1,0 +1,24 @@
+---
+import { quotes } from "../data/quotes";
+---
+
+<div data-random-quote data-pagefind-ignore class="mx-auto max-w-md text-center text-xs text-ink-muted sm:text-sm">
+	{
+		quotes.map((q, i) => (
+			<figure hidden={i > 0} lang="en">
+				<blockquote>&ldquo;{q.text}&rdquo;</blockquote>
+				<figcaption class="mt-1 text-[0.7rem] sm:text-xs">&mdash; {q.author}</figcaption>
+			</figure>
+		))
+	}
+</div>
+<script is:inline>
+	// Runs as soon as the quotes are parsed, so the swap happens before paint.
+	(() => {
+		const figures = document.querySelectorAll("[data-random-quote] figure");
+		const pick = Math.floor(Math.random() * figures.length);
+		figures.forEach((f, i) => {
+			f.hidden = i !== pick;
+		});
+	})();
+</script>

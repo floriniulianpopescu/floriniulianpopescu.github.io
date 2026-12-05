@@ -8,11 +8,55 @@
 	--font-display: "Gloria Hallelujah", "Indie Flower", cursive;
 
 	/* Notebook paper and ink */
-	--color-paper: #f7f2e7;
+	--color-paper: #fcfbf8;
 	--color-ink: #2b2a33;
 	--color-ink-muted: #5d5a66;
 	--color-accent: #1f6f8b;
-	--color-rule: #d9cfbb;
+	--color-rule: #e2dccf;
+}
+
+/* Dark theme: bleumarin (navy) paper with white ink. The inline script in
+   BaseLayout sets data-theme from the saved choice, defaulting to dark. */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--color-paper: #13213d;
+	--color-ink: #f4f2ec;
+	--color-ink-muted: #aeb8cc;
+	--color-accent: #8ccbe6;
+	--color-rule: #2e4068;
+}
+
+/* Theme switch (src/components/ThemeToggle.astro): the active choice is
+   drawn in ink with a heavier stroke, like the bold current language. */
+.theme-choice {
+	color: var(--color-ink-muted);
+}
+.theme-choice:hover,
+.theme-choice[aria-pressed="true"] {
+	color: var(--color-ink);
+}
+.theme-choice[aria-pressed="true"] svg {
+	stroke-width: 2.4;
+}
+
+/* Romanian ț and Ț, missing from both fonts. These faces join the same
+   families and only cover those two characters; they are built by
+   scripts/romanian-font-patch.py from each font's own comma-below glyphs. */
+@font-face {
+	font-family: "Gloria Hallelujah";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("../fonts/gloria-hallelujah-romanian-patch.woff2") format("woff2");
+	unicode-range: U+021A-021B;
+}
+@font-face {
+	font-family: "Indie Flower";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("../fonts/indie-flower-romanian-patch.woff2") format("woff2");
+	unicode-range: U+021A-021B;
 }
 
 @layer base {
@@ -87,6 +131,28 @@
 	}
 }
 
+/* Typography plugin (project pages), in the site's ink colours */
+.prose {
+	--tw-prose-body: var(--color-ink);
+	--tw-prose-headings: var(--color-ink);
+	--tw-prose-lead: var(--color-ink-muted);
+	--tw-prose-links: var(--color-accent);
+	--tw-prose-bold: var(--color-ink);
+	--tw-prose-counters: var(--color-ink-muted);
+	--tw-prose-bullets: var(--color-ink-muted);
+	--tw-prose-hr: var(--color-rule);
+	--tw-prose-quotes: var(--color-ink);
+	--tw-prose-quote-borders: var(--color-rule);
+	--tw-prose-captions: var(--color-ink-muted);
+	--tw-prose-code: var(--color-ink);
+	--tw-prose-th-borders: var(--color-rule);
+	--tw-prose-td-borders: var(--color-rule);
+}
+.prose :where(code)::before,
+.prose :where(code)::after {
+	content: none;
+}
+
 /* Pagefind's search UI, in the site's fonts and colours. Its stylesheet
    loads later and sets these on :root, hence the doubled selector. */
 :root:root {
@@ -100,4 +166,8 @@
 	--pf-outline-focus: var(--color-accent);
 	--pf-hover: #efe7d6;
 	--pf-mark: #f3dc8a;
+}
+:root:root[data-theme="dark"] {
+	--pf-hover: #1c2d50;
+	--pf-mark: #4a6a9e;
 }

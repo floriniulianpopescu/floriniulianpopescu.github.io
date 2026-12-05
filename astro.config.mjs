@@ -11,6 +11,12 @@ const isDev = process.argv.includes("dev");
 
 export default defineConfig({
 	site: "https://floriniulianpopescu.github.io",
+	// English at /, Romanian at /ro/. Strings live in src/i18n/ui.ts.
+	i18n: {
+		defaultLocale: "en",
+		locales: ["en", "ro"],
+		routing: { prefixDefaultLocale: false },
+	},
 	integrations: [mdx(), react(), ...(isDev ? [keystatic()] : [])],
 	vite: {
 		plugins: [tailwindcss()],

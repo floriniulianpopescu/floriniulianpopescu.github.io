@@ -1,0 +1,11 @@
+---
+import { getLocale, getTranslations } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const t = getTranslations(getLocale(Astro.currentLocale));
+---
+
+<BaseLayout title={t("experience.title")}>
+	<h1 class="pt-6 text-3xl">{t("experience.title")}</h1>
+	<p class="mt-4">{t("experience.intro")}</p>
+</BaseLayout>

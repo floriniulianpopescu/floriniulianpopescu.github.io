@@ -3,25 +3,51 @@ import "@fontsource/gloria-hallelujah";
 import "@fontsource/indie-flower";
 import "../styles/global.css";
 import DistortionFilters from "../components/DistortionFilters.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import {
+	getLocale,
+	getTranslations,
+	type Locale,
+	languageNames,
+	locales,
+	localizePath,
+	switchLocalePath,
+} from "../i18n/ui";
 
 interface Props {
-	title: string;
+	/** Page name. Leave it out on the home page, where the site title is the h1. */
+	title?: string;
 	description?: string;
 	/** Include this page in the Pagefind search index. */
 	searchable?: boolean;
+	/** Link shown above the page content. Defaults to "Back to menu". */
+	back?: { href: string; label: string };
+	/** The page's address in each language, when it isn't the same path. */
+	alternatePaths?: Partial<Record<Locale, string>>;
 }
 
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
 const {
 	title,
-	description = "Portfolio of Popescu Iulian: projects and contact details.",
+	description = t("site.description"),
 	searchable = true,
+	back = { href: localizePath("/", locale), label: t("nav.back") },
+	alternatePaths = {},
 } = Astro.props;
-const siteName = "Popescu Iulian";
-const pageTitle = title === siteName ? title : `${title} · ${siteName}`;
+
+const siteName = t("site.title");
+// Keep "Florin-Iulian" together so narrow screens wrap after the family name.
+const [familyName, ...givenNames] = siteName.split(" ");
+// The title links to the page itself, so clicking it reloads the current page.
+const isHome = title === undefined;
+const pageTitle = isHome ? siteName : `${title} · ${siteName}`;
+const pathFor = (target: Locale) =>
+	alternatePaths[target] ?? switchLocalePath(Astro.url.pathname, target);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,23 +55,101 @@ const pageTitle = title === siteName ? title : `${title} · ${siteName}`;
 		<meta name="description" content={description} />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		{
+			locales.map((l) => (
+				<link rel="alternate" hreflang={l} href={new URL(pathFor(l), Astro.site)} />
+			))
+		}
+		<script is:inline>
+			// Set the theme before the page paints: the visitor's saved choice,
+			// else night mode.
+			(() => {
+				let theme = null;
+				try {
+					theme = localStorage.getItem("theme");
+				} catch {}
+				document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+			})();
+		</script>
 	</head>
-	<body class="min-h-dvh bg-paper text-ink">
+	<body class="flex min-h-dvh flex-col bg-paper text-ink">
 		<DistortionFilters />
-		<header
-			class="mx-auto flex max-w-3xl items-baseline justify-between gap-6 px-4 py-6"
-		>
-			<a href="/" class="font-display text-xl text-ink no-underline">{siteName}</a>
-			<nav aria-label="Main" class="flex gap-5">
-				<a href="/">Projects</a>
-				<a href="/search/">Search</a>
-			</nav>
-		</header>
-		<main
-			class="mx-auto max-w-3xl px-4 pb-16"
-			data-pagefind-body={searchable ? "" : undefined}
-		>
-			<slot />
-		</main>
+		<div class="mx-auto flex w-full max-w-2xl flex-1 flex-col px-9 sm:px-12">
+			<!-- Phones: the subtitle runs under both the name and the switches, so it
+			     isn't squeezed into a narrow column. -->
+			<header class="grid grid-cols-[1fr_auto] items-start gap-x-6 pt-5 pb-4 sm:py-8">
+				<div class="contents sm:block">
+					{
+						isHome ? (
+							<h1 class="text-2xl sm:text-3xl">
+								<a href={Astro.url.pathname} class="text-ink no-underline">
+									{familyName} <span class="whitespace-nowrap">{givenNames.join(" ")}</span>
+								</a>
+							</h1>
+						) : (
+							<a href={Astro.url.pathname} class="font-display text-2xl text-ink no-underline sm:text-3xl">
+								{familyName} <span class="whitespace-nowrap">{givenNames.join(" ")}</span>
+							</a>
+						)
+					}
+					<p class="col-span-2 row-start-2 mt-1 text-sm text-ink-muted sm:mt-1">
+						{t("site.role")},{" "}
+						<a href="https://rau.ro" class="inline-block text-ink-muted hover:text-ink">
+							{t("site.university")}
+						</a>
+					</p>
+				</div>
+				<div class="flex shrink-0 flex-col items-end gap-1 pt-1">
+					<nav aria-label={t("nav.language")} class="flex items-baseline gap-2 text-lg">
+						{
+							locales.map((l, i) => (
+								<>
+									{i > 0 && (
+										<span aria-hidden="true" class="text-ink-muted">
+											|
+										</span>
+									)}
+									{/* Like the theme switch, both are links: the current language
+									    reloads the page, the other switches to its translation. */}
+									<a
+										href={l === locale ? Astro.url.pathname : pathFor(l)}
+										hreflang={l}
+										lang={l}
+										title={languageNames[l]}
+										aria-current={l === locale ? "page" : undefined}
+										class:list={[
+											"inline-block cursor-pointer no-underline hover:text-ink",
+											l === locale ? "font-bold text-ink" : "text-ink-muted",
+										]}
+									>
+										{l.toUpperCase()}
+									</a>
+								</>
+							))
+						}
+					</nav>
+					<ThemeToggle />
+				</div>
+			</header>
+			<main class="flex flex-1 flex-col pb-6 sm:pb-10" data-pagefind-body={searchable ? "" : undefined}>
+				{
+					!isHome && (
+						<a href={back.href} class="self-start text-ink-muted no-underline hover:text-accent">
+							&lsaquo; {back.label}
+						</a>
+					)
+				}
+				<slot />
+			</main>
+			<footer class="pb-4 text-center text-sm text-ink-muted sm:pb-6">
+				&copy; <span data-year>{new Date().getFullYear()}</span> {siteName}
+			</footer>
+			<script is:inline>
+				// The build bakes in its own year; the visitor's clock keeps it current.
+				for (const el of document.querySelectorAll("[data-year]")) {
+					el.textContent = String(new Date().getFullYear());
+				}
+			</script>
+		</div>
 	</body>
 </html>

@@ -1,0 +1,28 @@
+---
+import { getLocale, getTranslations, localizePath } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+---
+
+<BaseLayout
+	title={t("search.title")}
+	searchable={false}
+	back={{ href: localizePath("/projects/", locale), label: t("project.back") }}
+>
+	<h1 class="py-6 text-3xl">{t("search.title")}</h1>
+	{
+		import.meta.env.DEV ? (
+			<p class="text-ink-muted">{t("search.devNote")}</p>
+		) : (
+			<div class="flex flex-col gap-4">
+				<pagefind-input placeholder={t("search.placeholder")} />
+				<pagefind-summary />
+				<pagefind-results show-sub-results />
+				<link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+				<script is:inline type="module" src="/pagefind/pagefind-component-ui.js" />
+			</div>
+		)
+	}
+</BaseLayout>

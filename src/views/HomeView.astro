@@ -1,0 +1,12 @@
+---
+import GameMenu from "../components/GameMenu.astro";
+import RandomQuote from "../components/RandomQuote.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout>
+	<div class="flex flex-col gap-5 pt-2.5 sm:gap-10 sm:pt-3">
+		<RandomQuote />
+		<GameMenu />
+	</div>
+</BaseLayout>

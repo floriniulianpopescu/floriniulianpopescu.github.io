@@ -1,0 +1,73 @@
+---
+import { getLocale, getTranslations, localizePath } from "../i18n/ui";
+import SketchIcon from "./SketchIcon.astro";
+import type { SketchIconName } from "./sketch-icons";
+
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+
+type Item = { href: string; icon: SketchIconName; label: string[] };
+
+// A label with several parts is joined with "&". On phones the parts after
+// the "&" drop to their own line so the option stays compact.
+const items: Item[] = [
+	{ href: "/projects/", icon: "lightbulb", label: [t("menu.projects")] },
+	{
+		href: "/experience/",
+		icon: "pencil",
+		label: [t("menu.experience"), t("menu.cv")],
+	},
+	{ href: "/others/", icon: "sparkles", label: [t("menu.others")] },
+	{ href: "/contact/", icon: "envelope", label: [t("menu.contact")] },
+];
+
+const linkClass =
+	"group relative inline-block font-display text-xl text-ink no-underline hover:text-ink-muted focus-visible:text-ink-muted focus-visible:outline-none sm:text-2xl";
+const iconClass =
+	"absolute top-1/2 -left-[1.5em] size-[1em] -translate-x-1 -translate-y-1/2 opacity-0 transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none";
+---
+
+<!-- The block is centred on the page; the options share one left edge. -->
+<nav aria-label={t("menu.label")} data-game-menu class="flex justify-center">
+	<ul class="flex flex-col items-start gap-3">
+			{
+				items.map((item) => (
+					<li>
+						<a href={localizePath(item.href, locale)} class={linkClass}>
+							<SketchIcon name={item.icon} class={iconClass} />
+							<span>
+								{item.label.map((part, i) => (
+									<>
+										{i > 0 && <span class="text-ink-muted"> &amp; </span>}
+										<span class={i > 0 ? "block sm:inline" : undefined}>{part}</span>
+									</>
+								))}
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+</nav>
+
+<script>
+	// Game-style keyboard control: ↑ and ↓ move through the menu, Enter opens.
+	for (const menu of document.querySelectorAll<HTMLElement>("[data-game-menu]")) {
+		const items = [...menu.querySelectorAll<HTMLAnchorElement>("a")];
+		document.addEventListener("keydown", (event) => {
+			if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+			const current = items.indexOf(document.activeElement as HTMLAnchorElement);
+			// Only take over the arrows when the menu has focus or nothing does.
+			if (current === -1 && document.activeElement !== document.body) return;
+			event.preventDefault();
+			const step = event.key === "ArrowDown" ? 1 : -1;
+			const next =
+				current === -1
+					? step === 1
+						? 0
+						: items.length - 1
+					: (current + step + items.length) % items.length;
+			items[next]?.focus();
+		});
+	}
+</script>

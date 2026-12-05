@@ -13,8 +13,15 @@ search by Pagefind. Built and served as static files.
 | `bun run lint`    | Biome lint and format check                               |
 | `bun run format`  | Biome auto-fix and format                                 |
 
-Projects live in `src/content/projects/*.mdx`. Their fields are defined twice,
-in `src/content.config.ts` and `keystatic.config.ts`, so change both together.
+English pages are served at `/`, Romanian at `/ro/`. Interface text (menu,
+headings, buttons) is in `src/i18n/ui.ts`. Each page in `src/pages/` is a thin
+wrapper around a view in `src/views/`, so there is one `ro/` twin per page.
+
+Projects live in `src/content/projects/en/` and `src/content/projects/ro/`,
+edited in Keystatic as "Projects (English)" and "Projects (Romanian)". Give a
+project the same title in both so the EN | RO switch links the two versions.
+Their fields are defined twice, in `src/content.config.ts` and
+`keystatic.config.ts`, so change both together.
 
 The hover distortion is in `src/styles/global.css` and
 `src/components/DistortionFilters.astro`. It applies to links, buttons and
@@ -26,3 +33,10 @@ to opt out.
 Every push to `main` runs `.github/workflows/deploy.yml`, which lints, builds
 and publishes `dist/` to GitHub Pages. In the repo's Settings → Pages, the
 source must be set to **GitHub Actions**.
+
+## Romanian ț and Ț
+
+Neither font has ț or Ț, so `src/fonts/*-romanian-patch.woff2` supply them,
+built from each font's own comma-below glyphs. If the Fontsource packages
+change, rebuild them with `python3 scripts/romanian-font-patch.py` (needs
+`pip install fonttools brotli`).

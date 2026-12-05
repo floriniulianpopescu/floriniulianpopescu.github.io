@@ -1,0 +1,63 @@
+---
+import { getLocale, getTranslations } from "../i18n/ui";
+import SketchIcon from "./SketchIcon.astro";
+
+const t = getTranslations(getLocale(Astro.currentLocale));
+const choices = [
+	{ value: "light", icon: "sun", label: t("theme.light") },
+	{ value: "dark", icon: "moon", label: t("theme.dark") },
+] as const;
+---
+
+<!-- The chosen theme is drawn in ink with a heavier stroke (see global.css). -->
+<div role="group" aria-label={t("theme.label")} class="flex items-center gap-2" data-theme-toggle>
+	{
+		choices.map((choice, i) => (
+			<>
+				{i > 0 && (
+					<span aria-hidden="true" class="text-ink-muted">
+						|
+					</span>
+				)}
+				<button
+					type="button"
+					class="theme-choice cursor-pointer p-0.5"
+					data-choice={choice.value}
+					aria-pressed="false"
+					aria-label={choice.label}
+					title={choice.label}
+				>
+					<SketchIcon name={choice.icon} class="size-5" />
+				</button>
+			</>
+		))
+	}
+</div>
+
+<script>
+	// The theme itself is set before first paint by the inline script in
+	// BaseLayout; this only handles clicks and keeps aria-pressed in step.
+	const root = document.documentElement;
+	const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle] button");
+
+	const sync = () => {
+		for (const button of buttons) {
+			button.setAttribute("aria-pressed", String(button.dataset.choice === root.dataset.theme));
+		}
+	};
+
+	for (const button of buttons) {
+		button.addEventListener("click", () => {
+			const choice = button.dataset.choice;
+			if (choice !== "light" && choice !== "dark") return;
+			root.dataset.theme = choice;
+			try {
+				localStorage.setItem("theme", choice);
+			} catch {
+				// Storage blocked (private mode): the choice lasts for this page only.
+			}
+			sync();
+		});
+	}
+	sync();
+</script>

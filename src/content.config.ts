@@ -1,7 +1,8 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
-// Must stay in step with the `projects` collection in keystatic.config.ts.
+// Files sit in en/ and ro/ folders, so ids look like "en/my-project".
+// Fields must stay in step with keystatic.config.ts.
 const projects = defineCollection({
 	loader: glob({ pattern: "**/*.mdx", base: "./src/content/projects" }),
 	schema: z.object({

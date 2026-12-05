@@ -1,0 +1,51 @@
+---
+import { catImageUrl, fonts, techStack } from "../data/colophon";
+import { getLocale, getTranslations } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const locale = getLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+---
+
+<BaseLayout title={t("others.title")}>
+	<h1 class="pt-6 text-3xl">{t("others.title")}</h1>
+	<p class="mt-4">{t("others.intro")}</p>
+
+	<section class="mt-10">
+		<h2 class="text-2xl">{t("others.site")}</h2>
+
+		<h3 class="mt-6 text-xl">{t("others.stack")}</h3>
+		<ul class="mt-2 flex flex-col gap-1">
+			{
+				techStack.map((item) => (
+					<li>
+						<a href={item.href} class="inline-block">
+							{item.name}
+						</a>
+						<span class="text-ink-muted"> &mdash; {item.what[locale]}</span>
+					</li>
+				))
+			}
+		</ul>
+
+		<h3 class="mt-6 text-xl">{t("others.fonts")}</h3>
+		<ul class="mt-2 flex flex-col gap-1">
+			{
+				fonts.map((font) => (
+					<li>
+						<a href={font.href} class="inline-block">
+							{font.name}
+						</a>
+						<span class="text-ink-muted"> &mdash; {font.what[locale]}</span>
+					</li>
+				))
+			}
+		</ul>
+		<p class="mt-1 text-ink-muted">{t("others.fontsLicense")}</p>
+
+		<h3 class="mt-6 text-xl">{t("others.image")}</h3>
+		<p class="mt-2">
+			{t("others.catBefore")}<a href={catImageUrl} class="inline-block">{t("others.catLink")}</a>.
+		</p>
+	</section>
+</BaseLayout>
